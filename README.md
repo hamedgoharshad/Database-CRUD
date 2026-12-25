@@ -1,38 +1,39 @@
-README.md
+# Company database (Java + SQLite)
 
-md
-# Java Database CRUD Application
+A console application over the database of a fictional software company: employee CRUD, reports across projects, tasks, documents, servers and computers, and schema management. Built as the final project of a university database course and later restructured.
 
-## Overview
-This project is a comprehensive Java-based application designed for performing CRUD (Create, Read, Update, Delete) operations on a database. It serves as the final project for a database course, showcasing the integration of Java programming with database management techniques.
+## Run
 
-## Features
-- **Create**: Add new records to the database seamlessly.
-- **Read**: Retrieve and display data from the database efficiently.
-- **Update**: Modify existing records easily.
-- **Delete**: Remove records from the database as needed.
+Requires JDK 17+ and Maven.
 
-## Technologies Used
-- Java
-- JDBC (Java Database Connectivity)
-- MySQL/PostgreSQL (based on database choice)
+```bash
+mvn verify
+java -jar target/company-database-1.0.0.jar            # uses ./company.db
+java -jar target/company-database-1.0.0.jar my.db      # or any other file
+```
 
-## Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/hamedgoharshad/Database-CRUD.git
-Set up the database server and create a database as per instructions in the DB_Setup folder.
-Configure the database connection in the application.
-Run the application using an IDE like IntelliJ IDEA or Eclipse.
-Usage
-Upon running the application, you will be able to interact with the database through a user-friendly interface that allows for performing the CRUD operations mentioned.
+The database file is created with the schema and sample data on first start, so there is nothing to set up.
 
-Contributing
-Feel free to fork the repository and submit pull requests. For major changes, please open an issue first to discuss what you would like to change.
+## Structure
 
-License
-This project is licensed under the MIT License - see the LICENSE file for details.
+| Class | Role |
+|---|---|
+| `Database` | opens the connection, enables foreign keys, creates the schema on first use |
+| `EmployeeRepository` | create / read / update / delete employees |
+| `Reports` | read-only queries |
+| `SchemaService` | create, rename, extend and drop tables |
+| `ConsoleApp` | the text menu; contains no queries of its own |
 
-Acknowledgments
-Instructor's guidance and resources used throughout the course.
-API and libraries that facilitated database connectivity and operations.
+The schema and sample data are in [`src/main/resources/schema.sql`](src/main/resources/schema.sql).
+
+## Design notes
+
+- **Values are always bound as parameters.** Identifiers and column types cannot be bound in JDBC, so `SchemaService` checks names against a strict pattern and types against a whitelist. The one exception is the "Run your own SQL" menu entry, which runs what the user typed on purpose.
+- **Dates are Jalali text in `yyyy/MM/dd`.** That format sorts correctly as text; any other input is rejected instead of silently giving wrong results.
+- **Every statement and result set is closed** with try-with-resources, and one connection is used for the whole session.
+
+## Tests
+
+`mvn test` runs against in-memory SQLite and covers CRUD, constraints, every report, the table lifecycle, injection attempts through identifiers, and the menu itself.
+
+`homeworks/` holds the original lab submissions.
